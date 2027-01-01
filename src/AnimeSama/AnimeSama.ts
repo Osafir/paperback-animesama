@@ -21,7 +21,7 @@ import type { ChapterReference, ScanRoute } from './Models'
 import { AnimeSamaParser, SearchCard } from './Parser'
 
 export const AnimeSamaInfo: SourceInfo = {
-    version: '1.1.0',
+    version: '1.1.1',
     name: 'Anime-Sama',
     icon: 'icon.png',
     author: 'paperback-animesama contributors',
@@ -77,14 +77,21 @@ export class AnimeSama extends Source {
     }
 
     async getHomePageSections(sectionCallback: (section: HomeSection) => void): Promise<void> {
+        const errors: string[] = []
+        const load = (url: string): Promise<string> => this.get(url).catch((error: unknown) => {
+            errors.push(error instanceof Error ? error.message : String(error))
+            return ''
+        })
         const [homeHtml, catalogueHtml] = await Promise.all([
-            this.get(`${ANIME_SAMA_BASE_URL}/`).catch(() => ''),
-            this.get(this.catalogueUrl(1)).catch(() => ''),
+            load(`${ANIME_SAMA_BASE_URL}/`),
+            load(this.catalogueUrl(1)),
         ])
         const latest = this.parser.parseLatestScans(homeHtml)
         const all = this.parser.parseSearchCards(catalogueHtml)
         if (latest.length === 0 && all.length === 0) {
-            throw new Error('Anime-Sama did not return any readable scans for the homepage.')
+            throw new Error(errors.length > 0
+                ? `Anime-Sama homepage could not load: ${errors.join('; ')}`
+                : 'Anime-Sama returned no readable scans. The site layout may have changed.')
         }
 
         const lastPage = this.parser.lastCataloguePage(catalogueHtml)

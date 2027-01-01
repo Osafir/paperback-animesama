@@ -11,7 +11,7 @@
     "bundle": "paperback bundle --use-node-fs",
     "smoke": "tsx scripts/smoke.ts",
     "source-smoke": "npm run bundle && node scripts/source-smoke.cjs",
-    "test": "npm run typecheck && npm run smoke && npm run source-smoke",
+    "test": "npm run typecheck && npm run smoke && npm run source-smoke && node scripts/regression.cjs",
     "ci": "npm run test"
   },
   "keywords": [

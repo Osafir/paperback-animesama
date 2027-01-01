@@ -29,7 +29,7 @@ global.App = {
 async function main() {
     const { Sources } = require('../bundles/AnimeSama/source.js')
     const source = new Sources.AnimeSama(load(''))
-    const catalogue = await (await fetch('https://anime-sama.to/catalogue/?type%5B%5D=Scans&page=1')).text()
+    const catalogue = await (await fetch('https://anime-sama.tv/catalogue/?type%5B%5D=Scans&page=1')).text()
     const originalUrl = global.URL
     global.URL = undefined
     const urlIndependentCards = source.parser.parseSearchCards(catalogue)
@@ -64,7 +64,7 @@ async function main() {
     const chapterDetails = await source.getChapterDetails(result.mangaId, chapter.id)
     const firstPage = chapterDetails.pages[0]
     if (firstPage === undefined) throw new Error('Source returned no pages for Frieren')
-    const imageResponse = await fetch(firstPage, { headers: { Referer: 'https://anime-sama.to/' } })
+    const imageResponse = await fetch(firstPage, { headers: { Referer: 'https://anime-sama.tv/' } })
     if (!imageResponse.ok) throw new Error(`Source first image returned ${imageResponse.status}`)
 
     console.table([{
