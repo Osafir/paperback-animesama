@@ -51,8 +51,8 @@ export class AnimeSamaParser {
                 id,
                 title,
                 image: this.absoluteUrl($(card).find('img').first().attr('src')),
-                genres: $(card).find('.genre-tag').map((_genreIndex, genre) => this.textOrEmpty($(genre))).get(),
-                subtitle: $(card).find('.genre-tag').slice(0, 2).map((_genreIndex, genre) => this.textOrEmpty($(genre))).get().join(' · '),
+                genres: $(card).find('.genre-tag, .as-badge-webtoon, .as-badge-manga').map((_genreIndex, genre) => this.textOrEmpty($(genre))).get(),
+                subtitle: $(card).find('.genre-tag, .as-badge-webtoon, .as-badge-manga').slice(0, 2).map((_genreIndex, genre) => this.textOrEmpty($(genre))).get().join(' · '),
             })
         })
 
@@ -67,12 +67,12 @@ export class AnimeSamaParser {
             const id = this.normalizeMangaPath(anchor.attr('href') ?? '')
             const title = this.textOrEmpty($(card).find('h2.card-title, h2, h3').first())
             if (id === undefined || title.length === 0 || cards.has(id)) return
-            const category = this.textOrEmpty($(card).find('.scan-badge .badge-text').first())
-            const chapter = this.textOrEmpty($(card).find('.info-item.chapter').first())
+            const category = this.textOrEmpty($(card).find('.scan-badge .badge-text, .as-carte-badges .as-badge').first())
+            const chapter = this.textOrEmpty($(card).find('.info-item.chapter, .as-carte-info > span:first-of-type').first())
             cards.set(id, {
                 id,
                 title,
-                image: this.absoluteUrl($(card).find('img.card-image, .card-image-container img').first().attr('src')),
+                image: this.absoluteUrl($(card).find('img.card-image, .card-image-container img, .as-carte-image img').first().attr('src')),
                 genres: [],
                 category,
                 subtitle: [category, chapter].filter(Boolean).join(' · '),
@@ -239,9 +239,8 @@ export class AnimeSamaParser {
 
     normalizeMangaPath(value: string): string | undefined {
         const trimmed = value.trim()
-        const path = trimmed.startsWith(ANIME_SAMA_BASE_URL)
-            ? trimmed.slice(ANIME_SAMA_BASE_URL.length)
-            : trimmed
+        // Keep stored IDs stable across the site's domain migration; no URL global in Paperback.
+        const path = trimmed.replace(/^https?:\/\/(?:www\.)?anime-sama\.(?:to|tv)(?=\/)/i, '')
         if (!path.startsWith('/catalogue/')) return undefined
         const cleanPath = path.split(/[?#]/, 1)[0]
         const match = cleanPath.match(/^\/catalogue\/([^/]+)(?:\/scan\/[^/]+\/?)?\/?$/)
