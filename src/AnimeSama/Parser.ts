@@ -139,7 +139,8 @@ export class AnimeSamaParser {
 
     parseScanWorkTitle(html: string): string {
         const $ = this.cheerio.load(html)
-        return this.textOrEmpty($('#titreOeuvre, h1').first())
+        // scans.js uses innerHTML verbatim as the storage key, including trailing spaces.
+        return $('#titreOeuvre, h1').first().html() ?? ''
     }
 
     parsePageMap(body: string): ScanPageMap {
@@ -162,7 +163,8 @@ export class AnimeSamaParser {
     }
 
     parseChapterNames(html: string, pageMap: ScanPageMap): NamedChapter[] {
-        const totalStoredChapters = Object.keys(pageMap).length
+        // Folder numbers can have gaps; counting them drops chapters at the end.
+        const totalStoredChapters = Math.max(0, ...Object.keys(pageMap).map(Number))
         if (totalStoredChapters === 0) return []
 
         const scriptContent = [...html.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/gi)]

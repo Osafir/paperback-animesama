@@ -44,6 +44,7 @@ async function verifyQuery(query: string): Promise<SmokeResult> {
 
     const imageUrl = `${ANIME_SAMA_BASE_URL}/s2/scans/${encodeURIComponent(workTitle)}/${firstChapter.storageId}/1.jpg`
     const imageResponse = await fetch(imageUrl, { headers: { ...headers, Referer: `${ANIME_SAMA_BASE_URL}/` } })
+    await imageResponse.body?.cancel()
     if (!imageResponse.ok) throw new Error(`First image returned ${imageResponse.status} for ${metadata.title}`)
 
     return {
@@ -56,7 +57,7 @@ async function verifyQuery(query: string): Promise<SmokeResult> {
 }
 
 async function main(): Promise<void> {
-    const results = await Promise.all(['Frieren', 'One Piece', 'Dandadan'].map(verifyQuery))
+    const results = await Promise.all(['Frieren', 'One Piece', 'Dandadan', 'Star-Embracing Swordmaster', 'Solo Leveling', 'The Beginning After the End'].map(verifyQuery))
     console.table(results)
 }
 

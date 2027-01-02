@@ -7,6 +7,11 @@ const source = new Sources.AnimeSama(load(''))
 const parser = source.parser
 
 async function main() {
+    assert.equal(parser.parseScanWorkTitle('<h1 id="titreOeuvre">Star-Embracing Swordmaster </h1>'), 'Star-Embracing Swordmaster ')
+    assert.equal(parser.parseScanWorkTitle('<h1 id="titreOeuvre">A &amp; B  </h1>'), 'A &amp; B  ')
+    assert.equal(parser.parseMetadata('<h1 id="titreOeuvre">Example </h1>').title, 'Example')
+    const sparse = parser.parseChapterNames('', { '1': 10, '3': 20 }).filter(c => [1, 3].includes(c.storageId))
+    assert.deepEqual(sparse.map(c => c.displayName), ['Chapitre 1', 'Chapitre 3'])
     const originalURL = global.URL
     try {
         global.URL = undefined

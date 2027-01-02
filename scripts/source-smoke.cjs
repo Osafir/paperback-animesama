@@ -65,7 +65,21 @@ async function main() {
     const firstPage = chapterDetails.pages[0]
     if (firstPage === undefined) throw new Error('Source returned no pages for Frieren')
     const imageResponse = await fetch(firstPage, { headers: { Referer: 'https://anime-sama.tv/' } })
+    await imageResponse.body?.cancel()
     if (!imageResponse.ok) throw new Error(`Source first image returned ${imageResponse.status}`)
+
+    for (const slug of ['star-embracing-swordmaster', 'solo-leveling', 'the-beginning-after-the-end']) {
+        const mangaId = `/catalogue/${slug}/`
+        const chapters = await source.getChapters(mangaId)
+        if (chapters.length === 0) throw new Error(`No chapters for ${slug}`)
+        const last = chapters[chapters.length - 1]
+        const details = await source.getChapterDetails(mangaId, last.id)
+        if (details.pages.length === 0) throw new Error(`No pages for ${slug}`)
+        const response = await fetch(details.pages[0], { headers: { Referer: 'https://anime-sama.tv/' } })
+        await response.body?.cancel()
+        if (!response.ok) throw new Error(`Last chapter image returned ${response.status} for ${slug}`)
+        console.log(`${slug}: ${chapters.length} chapters, last chapter ${last.name}, image ${response.status}`)
+    }
 
     console.table([{
         result: result.title,
