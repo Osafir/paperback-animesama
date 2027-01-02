@@ -21,7 +21,7 @@ import type { ChapterReference, ScanRoute } from './Models'
 import { AnimeSamaParser, SearchCard } from './Parser'
 
 export const AnimeSamaInfo: SourceInfo = {
-    version: '1.1.1',
+    version: '1.1.2',
     name: 'Anime-Sama',
     icon: 'icon.png',
     author: 'paperback-animesama contributors',
